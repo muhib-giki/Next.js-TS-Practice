@@ -29,15 +29,18 @@ type ListingsPageProps = {
 }
 
 async function getListings(): Promise<Product[]> {
-    const response = await fetch("http://localhost:3100/api/products", {
-        cache: "no-store",
-    })
+    const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/products`,
+        {
+            cache: "no-store",
+        }
+    );
 
     if (!response.ok) {
         throw new Error("Failed to fetch Listings");
     }
 
-    const data = await response.json();
+    const data: Product[] = await response.json();
     return data;
 }
 
@@ -70,6 +73,13 @@ export default async function ListingsPage({ searchParams }: ListingsPageProps) 
                     This page now supports URL-based search and category filtering.
                 </p>
 
+                <Link
+                    href="/admin/listings/new"
+                    className="inline-block rounded-xl mt-8 bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
+                >
+                    Create Product
+                </Link>
+
                 <Suspense fallback={<div>Loading filters...</div>}>
                     <ListingsFilters categories={categories} />
                 </Suspense>
@@ -77,6 +87,7 @@ export default async function ListingsPage({ searchParams }: ListingsPageProps) 
                 <p className="mt-4 text-sm text-slate-500">
                     Showing {filteredListings.length} of {listings.length} listing(s)
                 </p>
+
             </div>
 
             {filteredListings.length === 0 ? (

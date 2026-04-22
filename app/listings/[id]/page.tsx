@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-type Listing = {
+type Product = {
   id: number;
   title: string;
   category: string;
@@ -13,14 +13,17 @@ type Listing = {
 
 type ListingDetailsPageProps = {
   params: Promise<{
-    slug: string;
+    id: string;
   }>;
 };
 
-async function getListing(id: string): Promise<Listing | null> {
-  const response = await fetch(`http://localhost:3100/api/products/${id}`, {
-    cache: "no-store",
-  });
+async function getListing(id: string): Promise<Product | null> {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_BASE_URL}/products/${id}`,
+    {
+      cache: "no-store",
+    }
+  );
 
   if (response.status === 404) {
     return null;
@@ -30,16 +33,15 @@ async function getListing(id: string): Promise<Listing | null> {
     throw new Error("Failed to fetch listing details");
   }
 
-  const data: Listing = await response.json();
+  const data: Product = await response.json();
   return data;
 }
 
 export default async function ListingDetailsPage({
   params,
 }: ListingDetailsPageProps) {
-  const { slug } = await params;
-
-  const listing = await getListing(slug);
+  const { id } = await params;
+  const listing = await getListing(id);
 
   if (!listing) {
     return (
@@ -49,7 +51,7 @@ export default async function ListingDetailsPage({
             Listing not found
           </h1>
           <p className="mt-3 text-slate-600">
-            We could not find the property you are looking for.
+            We could not find the listing you are looking for.
           </p>
 
           <Link
@@ -87,20 +89,32 @@ export default async function ListingDetailsPage({
             Brand: {listing.brand ?? "N/A"}
           </p>
 
+          <p className="mt-4 text-lg font-medium text-slate-700">
+            Location: {listing.location ?? "N/A"}
+          </p>
+
           <p className="mt-4 text-2xl font-bold text-indigo-600">
             ${listing.price}
           </p>
 
           <p className="mt-6 max-w-3xl leading-8 text-slate-700">
-            {listing.description}
+            {listing.description ?? "No description available."}
           </p>
 
-          <Link
-            href="/listings"
-            className="mt-8 inline-block rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
-          >
-            Back to Listings
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/listings"
+              className="mt-8 inline-block rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
+            >
+              Back to Listings
+            </Link>
+            <Link
+              href={`/admin/listings/${listing.id}/edit`}
+              className="mt-8 inline-block rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
+            >
+              Edit Listings
+            </Link>
+          </div>
         </div>
       </div>
     </section>

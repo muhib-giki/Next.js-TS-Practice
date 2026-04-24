@@ -1,5 +1,5 @@
 "use client";
-import { useCreateProductMutation } from "@/lib/productsApi";
+import { useCreateProductMutation } from "@/features/products/api/productsApi";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 

@@ -1,0 +1,34 @@
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import type { PublicUser } from "../model/types";
+
+type AuthState = {
+    accessToken: string | null;
+    user: PublicUser | null;
+    isAuthenticated: boolean;
+};
+
+const initialState: AuthState = {
+    accessToken: null,
+    user: null,
+    isAuthenticated: false,
+};
+
+const authSlice = createSlice({
+    name: "auth",
+    initialState,
+    reducers: {
+        setCredentials: (state, action: PayloadAction<{ accessToken: string; user: PublicUser }>) => {
+            state.accessToken = action.payload.accessToken;
+            state.user = action.payload.user;
+            state.isAuthenticated = true;
+        },
+        clearCredentials: (state) => {
+            state.accessToken = null;
+            state.user = null;
+            state.isAuthenticated = false;
+        }
+    },
+});
+
+export const { setCredentials, clearCredentials } = authSlice.actions;
+export default authSlice.reducer;

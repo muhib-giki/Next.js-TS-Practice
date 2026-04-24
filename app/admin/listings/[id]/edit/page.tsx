@@ -1,5 +1,5 @@
 "use client";
-import { UpdateProductDTO, useDeleteProductMutation, useGetProductByIdQuery, useUpdateProductMutation } from "@/lib/productsApi";
+import { UpdateProductDTO, useDeleteProductMutation, useGetProductByIdQuery, useUpdateProductMutation } from "@/features/products/api/productsApi";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 

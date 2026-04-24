@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import Providers from "./providers";
+import LogoutButton from "@/components/auth/LogoutButton";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full bg-slate-100 text-slate-900">
+      <body className="min-h-full bg-slate-100 text-slate-900" suppressHydrationWarning>
         <Providers>
           <div className="min-h-screen flex flex-col">
             <header className="border-b border-slate-200 bg-white">
@@ -51,6 +52,7 @@ export default function RootLayout({
                   >
                     Saved
                   </Link>
+                  <LogoutButton />
                 </div>
               </nav>
             </header>

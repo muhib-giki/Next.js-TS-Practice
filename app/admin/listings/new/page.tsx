@@ -1,7 +1,8 @@
 "use client";
 import { useCreateProductMutation } from "@/features/products/api/productsApi";
+import { useAppSelector } from "@/store/hooks";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type FormData = {
     title: string;
@@ -24,7 +25,21 @@ const initialFormData: FormData = {
 };
 
 export default function CreateListingPage() {
+    const { isAuthenticated, user } = useAppSelector((state) => state.auth);
     const router = useRouter();
+
+    useEffect(() => {
+        if (!isAuthenticated) {
+            router.push("/login");
+        } else if (user?.role !== "admin") {
+            router.push("/listings");
+        }
+    }, [isAuthenticated, user, router]);
+
+    if (!isAuthenticated || user?.role !== "admin") {
+        return null;
+    }
+
     const [createProduct, { isLoading, error }] = useCreateProductMutation();
 
     const [formData, setFormData] = useState<FormData>(initialFormData);
@@ -60,7 +75,7 @@ export default function CreateListingPage() {
                 router.refresh();
             }, 800);
         }
-        catch (err) {   
+        catch (err) {
             console.error("Create listing failed:", err);
         }
     }

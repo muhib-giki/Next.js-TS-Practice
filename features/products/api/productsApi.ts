@@ -1,3 +1,4 @@
+import { RootState } from "@/store";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export interface Product {
@@ -33,7 +34,16 @@ export interface UpdateProductDTO {
 export const productsApi = createApi({
     reducerPath: "productsApi",
     baseQuery: fetchBaseQuery({
-        baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL
+        baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
+        prepareHeaders: (headers, { getState }) => {
+            const state = getState() as RootState;
+            const token = state.auth.accessToken;
+            if (token) {
+                headers.set("Authorization", `Bearer ${token}`);
+            }
+            
+            return headers;
+        }
     }),
     tagTypes: ["Products"],
     endpoints: (builder) => ({
@@ -53,8 +63,8 @@ export const productsApi = createApi({
             }),
             invalidatesTags: ["Products"],
         }),
-        updateProduct: builder.mutation<Product, {id: number; data: UpdateProductDTO}>({
-            query: ({id, data}) => ({
+        updateProduct: builder.mutation<Product, { id: number; data: UpdateProductDTO }>({
+            query: ({ id, data }) => ({
                 url: `/products/${id}`,
                 method: "PATCH",
                 body: data,
